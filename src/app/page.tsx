@@ -22,7 +22,7 @@ export default function Home() {
             <Projects />
             <Skills />
             <HowIWork />
-            <Testimonials />
+            {/* <Testimonials /> */}
             {/* <GithubContributions /> */}
             <CTA />
             <Contact />
