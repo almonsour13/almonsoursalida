@@ -1,7 +1,7 @@
 "use client";
 
 import { socials } from "@/constant/social";
-import { FileUser, PhoneCall } from "lucide-react";
+import { PhoneCall } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import TextAnimate from "../animation/text-animate";
@@ -23,34 +23,41 @@ export default function Hero() {
         <ContentContainer>
             <div className="relative pt-24 md:pt-32">
                 <div className="flex flex-col gap-6">
-                    <Card className="relative aspect-square w-[160px] p-0 bg-background overflow-hidden flex items-center justify-center border-0">
+                    <Card className="relative flex aspect-square w-40 items-center justify-center overflow-hidden border-0 bg-background p-0">
                         <Image
                             alt="Portrait of AL-Monsour M. Salida"
                             src="/image/profile.png"
                             fill
-                            className="object-cover grayscale hover:grayscale-0 duration-500 transition-all"
+                            sizes="144px"
                             priority
+                            className="object-cover grayscale transition-all duration-500 hover:grayscale-0"
                         />
                     </Card>
-                    <div className="flex-1 flex flex-col gap-2 justify-between">
-                        <h1 className="text-5xl md:text-5xl font-light tracking-tight leading-tight text-foreground">
-                            <span className="text-muted-foreground">
+
+                    <div className="flex flex-1 flex-col justify-between gap-2 md:gap-4">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-base text-muted-foreground md:text-lg">
                                 Hey, I&apos;m
-                            </span>{" "}
-                            <br className="block md:hidden" />{" "}
-                            <span className="text-primary">
-                                AL-Monsour M. Salida
                             </span>
-                        </h1>
-                        <p className="text-2xl md:text-3xl text-foreground">
-                            <span>I&apos;m</span>{" "}
+                            <h1 className="text-5xl font-light leading-[1.05] tracking-tight text-primary md:text-7xl">
+                                <span className="text-primary">
+                                    AL-Monsour M. Salida
+                                </span>
+                            </h1>
+                        </div>
+
+                        <p className="text-xl text-foreground md:text-3xl">
+                            <span className="text-muted-foreground">
+                                I&apos;m a
+                            </span>{" "}
                             <TextAnimate
                                 words={ROLES}
                                 type="slide"
                                 className="text-primary"
                             />
                         </p>
-                        <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+
+                        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
                             I specialize in building high-performance web,
                             mobile, and desktop applications — architecting
                             scalable{" "}
@@ -62,37 +69,46 @@ export default function Hero() {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <Link href="#contact">
-                                <Button variant="default">
-                                    <PhoneCall className="w-4 h-4" />
+                            <Button asChild size="lg">
+                                <Link href="#contact">
+                                    <PhoneCall
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
                                     <span>{"Let's"} Talk</span>
-                                </Button>
-                            </Link>
-                           {/*   <Link
-                                target="_blank"
-                                href="https://docs.google.com/document/d/1_MNkRS92RUt3PGpjbCJz4QWbnwz1yvQZ9mf8dAhS9wI/edit?usp=sharing"
-                            >
-                                <Button variant="outline">
-                                    <FileUser className="w-4 h-4" />
-                                    <span>Resume</span>
-                                </Button>
-                            </Link> */}
-                            <div className="hidden sm:block h-6 w-px bg-border mx-1" />
-                            <div className="flex items-center gap-2">
-                                {socials.map((social, index) => (
-                                    <Link
-                                        key={index}
-                                        href={social.link}
-                                        target="_blank"
-                                    >
-                                        <Button size="icon" variant="outline">
-                                            <social.icon className="h-4 w-4 text-primary" />
+                                </Link>
+                            </Button>
+
+                            <div
+                                aria-hidden="true"
+                                className="mx-1 h-6 w-px bg-border"
+                            />
+
+                            <ul className="flex items-center gap-2">
+                                {socials.map((social) => (
+                                    <li key={social.link}>
+                                        <Button
+                                            asChild
+                                            size="icon"
+                                            variant="outline"
+                                        >
+                                            <Link
+                                                href={social.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={
+                                                    social.name ?? social.link
+                                                }
+                                            >
+                                                <social.icon
+                                                    className="h-4 w-4 text-primary"
+                                                    aria-hidden="true"
+                                                />
+                                            </Link>
                                         </Button>
-                                    </Link>
+                                    </li>
                                 ))}
-                            </div>
-                            {/* <div className="hidden sm:block h-6 w-px bg-border mx-1" />
-                                <AvailabilityBadge className="h-10" /> */}
+                            </ul>
                         </div>
                     </div>
                 </div>

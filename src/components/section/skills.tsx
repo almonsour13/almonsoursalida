@@ -2,9 +2,14 @@
 
 import { skills } from "@/constant/skills";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+    AnimatePresence,
+    motion,
+    useInView,
+    useReducedMotion,
+} from "framer-motion";
 import { Layers, Sparkles, Target } from "lucide-react";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import TextAnimate from "../animation/text-animate";
 import { MarqueeCarousel } from "../common/marquee-carousel";
 import CornerFrame from "../decorative/corner-frame";
@@ -14,7 +19,7 @@ import { Card } from "../ui/card";
 const STACK_WORDS = ["Stacks", "Tools", "Skills"];
 const NOTES_INTERVAL_MS = 10000;
 const ORBIT_ITEM_COUNT = 14;
-
+const GOLDEN_ANGLE = 2.399963;
 const RING_CONFIG = {
     mobile: { count: 5, min: 40, max: 132 },
     desktop: { count: 12, min: 32, max: 172 },
@@ -53,7 +58,10 @@ const STACK_NOTES = [
 
 function Tooltip({ children }: { children: React.ReactNode }) {
     return (
-        <span className="pointer-events-none absolute -top-7 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-7 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
             {children}
         </span>
     );
@@ -62,9 +70,11 @@ function Tooltip({ children }: { children: React.ReactNode }) {
 const OrbitRings = memo(function OrbitRings({
     isDesktop,
     reduceMotion,
+    playing,
 }: {
     isDesktop: boolean;
     reduceMotion: boolean;
+    playing: boolean;
 }) {
     const rings = useMemo(() => {
         const { count, min, max } = isDesktop
@@ -75,9 +85,12 @@ const OrbitRings = memo(function OrbitRings({
             size: min + (i * (max - min)) / Math.max(1, count - 1),
             duration: 10 + i * 8,
             reverse: i % 2 === 1,
+            offset: i * GOLDEN_ANGLE,
             items: ORBIT_SKILLS.filter((_, j) => j % count === i),
         }));
     }, [isDesktop]);
+
+    const state = playing ? "running" : "paused";
 
     return (
         <>
@@ -94,24 +107,40 @@ const OrbitRings = memo(function OrbitRings({
                         animationDirection: ring.reverse
                             ? "reverse"
                             : undefined,
+                        animationPlayState: state,
                     }}
                 >
                     {ring.items.map((item, j) => {
-                        const angle = (2 * Math.PI * j) / ring.items.length;
+                        const angle =
+                            ring.offset + (2 * Math.PI * j) / ring.items.length;
 
                         return (
                             <div
                                 key={item.name}
-                                title={item.name}
-                                className="group absolute"
+                                className="absolute"
                                 style={{
                                     left: `${50 + 50 * Math.cos(angle)}%`,
                                     top: `${50 + 50 * Math.sin(angle)}%`,
                                     transform: "translate(-50%, -50%)",
                                 }}
                             >
-                                <div className="relative flex size-9 items-center justify-center rounded-full border bg-background">
+                                {/* Counter-spin keeps icon and tooltip upright */}
+                                <div
+                                    tabIndex={0}
+                                    aria-label={item.name}
+                                    className="group relative flex size-9 items-center justify-center rounded-full border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    style={{
+                                        animation: reduceMotion
+                                            ? undefined
+                                            : `orbit-spin ${ring.duration}s linear infinite`,
+                                        animationDirection: ring.reverse
+                                            ? undefined
+                                            : "reverse",
+                                        animationPlayState: state,
+                                    }}
+                                >
                                     <div
+                                        aria-hidden="true"
                                         className="h-4 w-4 text-primary"
                                         dangerouslySetInnerHTML={{
                                             __html: item.icon,
@@ -137,9 +166,11 @@ function renderSkill(skill: Skill, i: number) {
             }`}
         >
             <div
+                aria-hidden="true"
                 className="pointer-events-none h-10 w-10 text-primary transition-transform duration-200 group-hover:scale-110"
                 dangerouslySetInnerHTML={{ __html: skill.icon }}
             />
+            <span className="sr-only">{skill.name}</span>
             <Tooltip>{skill.name}</Tooltip>
         </Card>
     );
@@ -149,31 +180,33 @@ export default function Skills() {
     const [noteIndex, setNoteIndex] = useState(0);
     const reduceMotion = !!useReducedMotion();
     const isDesktop = useIsDesktop({});
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { amount: 0.1 });
 
     useEffect(() => {
-        if (reduceMotion) return;
+        if (reduceMotion || !isInView) return;
         const id = setInterval(
             () => setNoteIndex((i) => (i + 1) % STACK_NOTES.length),
             NOTES_INTERVAL_MS,
         );
         return () => clearInterval(id);
-    }, [reduceMotion]);
+    }, [reduceMotion, isInView]);
 
     const note = STACK_NOTES[noteIndex];
     const NoteIcon = note.icon;
 
     return (
         <ContentContainer id="skills">
-            <div className="relative flex flex-col">
+            <div ref={sectionRef} className="relative flex flex-col">
                 <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                    <h1 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+                    <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                         Tech{" "}
                         <TextAnimate
                             words={STACK_WORDS}
                             className="text-primary"
                             interval={5000}
                         />
-                    </h1>
+                    </h2>
                     <p className="text-sm text-muted-foreground md:text-base">
                         A curated collection of languages, frameworks, and tools
                         I use to architect scalable backends, design responsive
@@ -183,18 +216,19 @@ export default function Skills() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    {/* Orbit + rotating notes */}
                     <Card className="relative min-h-72 md:h-full">
                         <CornerFrame />
                         <div className="absolute inset-0 overflow-hidden">
                             <OrbitRings
                                 isDesktop={isDesktop}
                                 reduceMotion={reduceMotion}
+                                playing={isInView}
                             />
 
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={noteIndex}
+                                    aria-live="polite"
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
@@ -202,7 +236,7 @@ export default function Skills() {
                                         duration: 0.4,
                                         ease: "easeOut",
                                     }}
-                                    className="absolute inset-0 z-20 flex items-center justify-center"
+                                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
                                 >
                                     <Card className="flex flex-col items-center gap-1 border bg-background p-2 px-3 text-center md:p-4">
                                         <NoteIcon className="hidden h-4 w-4 text-muted-foreground md:block" />
@@ -218,7 +252,6 @@ export default function Skills() {
                         </div>
                     </Card>
 
-                    {/* Marquees */}
                     <div className="relative flex flex-col gap-2">
                         <MarqueeCarousel
                             items={SKILLS}

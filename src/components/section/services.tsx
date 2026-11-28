@@ -38,14 +38,14 @@ const SOLUTIONS = [
 ];
 
 const OFFER_WORDS = ["Offer", "Build", "Ship", "Deliver"];
-export default function Services() {
-    const visibleServices = services.filter((s) => s.visible);
+const VISIBLE_SERVICES = services.filter((s) => s.visible);
 
+export default function Services() {
     return (
         <ContentContainer id="services" className="relative">
             <div className="flex flex-col">
                 <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                    <h1 className="text-5xl font-light tracking-tight text-foreground items-start md:text-center capitalize leading-tight ">
+                    <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                         What I{" "}
                         <TextAnimate
                             words={OFFER_WORDS}
@@ -53,67 +53,29 @@ export default function Services() {
                             className="text-primary"
                             interval={5000}
                         />
-                    </h1>
-                    <p className="text-sm text-muted-foreground md:text-base items-tart md:text-center">
+                    </h2>
+                    <p className="text-sm text-muted-foreground md:text-base">
                         Discover expert-crafted solutions to elevate your
                         digital experience — from front-end finesse to back-end
                         mastery.
                     </p>
                 </div>
+
                 <div className="flex flex-col gap-2">
-                    <div className="grid md:grid-cols-3 gap-2">
-                        <div className="flex flex-col md:col-span-2 gap-2">
-                            {visibleServices.map((service, index) => {
-                                const isLast =
-                                    index === visibleServices.length - 1;
-
-                                return (
-                                    <Link
-                                        key={service.title}
-                                        href={`?service=${encodeURIComponent(
-                                            service.title,
-                                        )}#contact`}
-                                    >
-                                        <Card
-                                            className={cn(
-                                                "flex-row items-start gap-4 transition-colors hover:bg-muted/40",
-                                            )}
-                                        >
-                                            <div className="relative size-16 flex flex-shrink-0 items-center justify-center rounded border border-dashed border-border transition-colors group-hover:border-primary/50">
-                                                <service.icon
-                                                    className="h-6 w-6 shrink-0 text-primary"
-                                                    strokeWidth={1.5}
-                                                />
-                                            </div>
-
-                                            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                                <h2 className="text-base font-medium text-foreground group-hover:text-primary">
-                                                    {service.title}
-                                                </h2>
-
-                                                <p className="text-sm text-muted-foreground">
-                                                    {service.description}
-                                                </p>
-                                            </div>
-
-                                            <ArrowUpRight
-                                                size={18}
-                                                className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                                            />
-                                        </Card>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                        <div className="relative">
-                            <Card className="sticky top-4 flex flex-col justify-between gap-4 bg-primary p-4 border-none overflow-hidden">
+                    <div className="grid gap-2 md:grid-cols-12">
+                        {/* CTA */}
+                        <div className="relative order-2 md:order-1 md:col-span-4">
+                            <Card className="top-4 flex flex-col justify-between gap-4 overflow-hidden border-none bg-primary p-4 md:sticky md:min-h-80 md:p-6">
                                 <GradientDotGrid
                                     className="z-10"
                                     color="--primary-foreground"
                                 />
                                 <div className="relative z-20 flex flex-col gap-4">
-                                    <Sparkles className="h-6 w-6 text-primary-foreground/90" />
-                                    <h3 className="text-4xl font-light leading-tight tracking-tight text-primary-foreground md:text-5xl capitalize">
+                                    <Sparkles
+                                        aria-hidden="true"
+                                        className="h-6 w-6 text-primary-foreground/90"
+                                    />
+                                    <h3 className="text-4xl font-light capitalize leading-tight tracking-tight text-primary-foreground">
                                         Not sure what you need?
                                     </h3>
                                     <p className="text-base leading-relaxed text-primary-foreground/80">
@@ -121,21 +83,69 @@ export default function Services() {
                                         {"I'll"} point you to the right approach
                                         — no obligation, just a conversation.
                                     </p>
-                                    <Link href="#contact" className="z-20">
-                                        <Button
-                                            className="bg-primary-foreground text-primary hover:bg-primary-foreground/80"
-                                            size="lg"
-                                        >
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        className="w-fit bg-primary-foreground text-primary hover:bg-primary-foreground/80"
+                                    >
+                                        <Link href="#contact">
                                             Start a conversation
-                                            <ArrowUpRight size={14} />
-                                        </Button>
-                                    </Link>
+                                            <ArrowUpRight
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                        </Link>
+                                    </Button>
                                 </div>
                             </Card>
                         </div>
+
+                        {/* Service rows */}
+                        <ul className="order-1 flex flex-col gap-2 md:order-2 md:col-span-8">
+                            {VISIBLE_SERVICES.map((service, i) => (
+                                <li key={service.title}>
+                                    <Link
+                                        href={`?service=${encodeURIComponent(
+                                            service.title,
+                                        )}#contact`}
+                                        className="group block rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        <Card className="flex-row items-start md:items-center gap-4 transition-colors group-hover:bg-muted/40">
+                                            <span className="hidden w-8 shrink-0 font-mono text-lg text-muted-foreground transition-colors sm:block">
+                                                {String(i + 1).padStart(2, "0")}
+                                            </span>
+
+                                            <div className="relative flex size-16 shrink-0 items-center justify-center rounded border border-dashed border-border transition-colors">
+                                                <service.icon
+                                                    className="h-6 w-6 shrink-0 text-primary transition-colors "
+                                                    strokeWidth={1.5}
+                                                    aria-hidden="true"
+                                                />
+                                            </div>
+
+                                            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                                <h3 className="text-base font-medium text-foreground transition-colors">
+                                                    {service.title}
+                                                </h3>
+                                                <p className="text-sm text-muted-foreground transition-colors">
+                                                    {service.description}
+                                                </p>
+                                            </div>
+
+                                            <ArrowUpRight
+                                                size={20}
+                                                aria-hidden="true"
+                                                className="shrink-0 text-muted-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary-foreground"
+                                            />
+                                        </Card>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
 
-                    <Card className=" grid border md:grid-cols-3  overflow-hidden p-0">
+                    {/* How I can help */}
+                    <Card className="grid overflow-hidden border p-0 md:grid-cols-3">
                         {SOLUTIONS.map((solution, i) => {
                             const Icon = solution.icon;
 
@@ -143,14 +153,15 @@ export default function Services() {
                                 <div
                                     key={solution.title}
                                     className={cn(
-                                        "p-4 flex flex-col gap-2 bg-background",
-
+                                        "flex flex-col gap-2 bg-background p-4",
                                         i > 0 &&
-                                            "border-t border-border md:border-t-0 md:border-l",
+                                            "border-t border-border md:border-l md:border-t-0",
                                     )}
                                 >
-                                    <Icon className="h-6 w-6 text-primary" />
-
+                                    <Icon
+                                        aria-hidden="true"
+                                        className="h-6 w-6 text-primary"
+                                    />
                                     <div className="flex flex-col gap-1">
                                         <h3 className="text-base font-medium text-foreground">
                                             {solution.title}

@@ -14,6 +14,7 @@ const STEP_MS = 1500;
 const MIN_VISIBLE_MS = 1800; // minimum time before the loader can finish
 const HOLD_MS = 600; // pause on the full state before sliding away
 const EASE = [0.22, 1, 0.36, 1] as const;
+const LAST_STEP = LOADING_MESSAGES.length - 1;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function PageLoader() {
@@ -22,54 +23,54 @@ export default function PageLoader() {
     const [done, setDone] = useState(false);
     const [visible, setVisible] = useState(true);
 
-    const lastStep = LOADING_MESSAGES.length - 1;
-
     // Cycle through the messages (stops on the last one)
     useEffect(() => {
         if (reduceMotion || done) return;
         const id = setInterval(
-            () => setStep((s) => Math.min(s + 1, lastStep)),
+            () => setStep((s) => Math.min(s + 1, LAST_STEP)),
             STEP_MS,
         );
         return () => clearInterval(id);
-    }, [reduceMotion, done, lastStep]);
+    }, [reduceMotion, done]);
 
     // Page ready + minimum time -> complete -> hold -> slide away
     useEffect(() => {
         let cancelled = false;
         const timers: ReturnType<typeof setTimeout>[] = [];
+        let onLoad: (() => void) | null = null;
 
-        const minDelay = new Promise<void>((r) => {
-            timers.push(setTimeout(r, MIN_VISIBLE_MS));
+        const minDelay = new Promise<void>((resolve) => {
+            timers.push(setTimeout(resolve, MIN_VISIBLE_MS));
         });
         const pageReady = new Promise<void>((resolve) => {
             if (document.readyState === "complete") return resolve();
-            window.addEventListener("load", () => resolve(), { once: true });
+            onLoad = () => resolve();
+            window.addEventListener("load", onLoad, { once: true });
         });
 
         Promise.all([minDelay, pageReady]).then(() => {
             if (cancelled) return;
-            setStep(lastStep);
+            setStep(LAST_STEP);
             setDone(true);
             timers.push(
-                setTimeout(
-                    () => !cancelled && setVisible(false),
-                    reduceMotion ? 0 : HOLD_MS,
-                ),
+                setTimeout(() => setVisible(false), reduceMotion ? 0 : HOLD_MS),
             );
         });
 
         return () => {
             cancelled = true;
             timers.forEach(clearTimeout);
+            if (onLoad) window.removeEventListener("load", onLoad);
         };
-    }, [lastStep, reduceMotion]);
+    }, [reduceMotion]);
 
-    // Lock scroll while visible
+    // Lock scroll while visible, restore whatever was there before
     useEffect(() => {
-        document.body.style.overflow = visible ? "hidden" : "";
+        if (!visible) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
         return () => {
-            document.body.style.overflow = "";
+            document.body.style.overflow = prev;
         };
     }, [visible]);
 
@@ -99,11 +100,14 @@ export default function PageLoader() {
                         key="page-loader"
                         role="status"
                         aria-live="polite"
+                        aria-busy={!done}
                         initial={{ y: 0 }}
                         exit={exitMain}
                         className="fixed inset-0 z-[100] flex h-dvh w-full items-center justify-center overflow-hidden bg-background px-4 shadow-2xl"
                     >
-                        <span className="sr-only">Loading</span>
+                        <span className="sr-only">
+                            {done ? "Ready" : "Loading"}
+                        </span>
 
                         <motion.div
                             aria-hidden="true"
@@ -124,6 +128,7 @@ export default function PageLoader() {
                                 </span>
                                 {done ? "Ready" : "Loading"}
                             </div>
+
                             <div className="flex items-baseline">
                                 <span className="relative inline-flex h-[1.1em] overflow-hidden font-mono text-4xl leading-none tabular-nums text-foreground">
                                     <AnimatePresence
@@ -151,6 +156,7 @@ export default function PageLoader() {
                                     / {pad(LOADING_MESSAGES.length)}
                                 </span>
                             </div>
+
                             <div className="flex gap-2">
                                 {LOADING_MESSAGES.map((message, i) => {
                                     const filled = i <= step;
@@ -159,18 +165,15 @@ export default function PageLoader() {
                                         <div
                                             key={message}
                                             className={cn(
-                                                "relative h-1 flex-1 overflow-hidden rounded-full transition-all duration-500",
+                                                "relative h-1 flex-1 overflow-hidden rounded-full transition-colors duration-500",
                                                 filled
                                                     ? "bg-primary"
                                                     : "bg-border",
-                                                // active
-                                                //     ? "shadow-[0_0_14px_0] shadow-primary/60"
-                                                //     : "",
                                             )}
                                         >
                                             {active && !reduceMotion && (
                                                 <motion.span
-                                                    className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                                                    className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-primary-foreground/50 to-transparent"
                                                     initial={{ x: "-100%" }}
                                                     animate={{ x: "300%" }}
                                                     transition={{
@@ -184,6 +187,7 @@ export default function PageLoader() {
                                     );
                                 })}
                             </div>
+
                             <div className="h-6 overflow-hidden">
                                 <AnimatePresence mode="wait">
                                     <motion.p

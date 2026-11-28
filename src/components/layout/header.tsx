@@ -16,7 +16,6 @@ export const NAV_LINKS = [
     { label: "Projects", href: "#projects" },
     { label: "Skills", href: "#skills" },
     { label: "How I Work", href: "#how-i-work" },
-    { label: "Testimonials", href: "#testimonials" },
     { label: "Contact", href: "#contact" },
 ];
 
@@ -29,23 +28,27 @@ export default function Header() {
 
     return (
         <header
-            className="fixed w-full top-0 z-[60] bg-background flex justify-center items-center"
+            className="fixed top-0 z-[60] flex w-full items-center justify-center bg-background"
             id="header"
         >
             <EdgeLine side="bottom" />
             <ContentContainer className="relative py-4">
                 <div className="flex items-center justify-between gap-4">
-                    <nav className="hidden md:flex items-center gap-6">
+                    <nav
+                        aria-label="Main"
+                        className="hidden items-center gap-6 md:flex"
+                    >
                         {NAV_LINKS.map((link) => {
                             const isActive = normalize(link.href) === active;
                             return (
                                 <Link
                                     key={link.href}
                                     href={link.href}
+                                    aria-current={isActive ? "page" : undefined}
                                     className={cn(
-                                        "text-sm transition-colors hover:text-primary",
+                                        "rounded text-sm outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
                                         isActive
-                                            ? "text-primary font-medium"
+                                            ? "font-medium text-primary"
                                             : "text-muted-foreground",
                                     )}
                                 >
@@ -55,37 +58,45 @@ export default function Header() {
                         })}
                     </nav>
 
-                    <button
-                        className="md:hidden text-foreground"
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="md:hidden"
                         onClick={() => setOpen((prev) => !prev)}
-                        aria-label="Toggle menu"
+                        aria-label={open ? "Close menu" : "Open menu"}
+                        aria-expanded={open}
+                        aria-controls="mobile-nav"
                     >
                         {open ? (
-                            <X className="h-6 w-6" />
+                            <X className="h-6 w-6" aria-hidden="true" />
                         ) : (
-                            <Menu className="h-6 w-6" />
+                            <Menu className="h-6 w-6" aria-hidden="true" />
                         )}
-                    </button>
-                    <Link href="#contact" className="block">
-                        <Button>
+                    </Button>
+
+                    <Button asChild>
+                        <Link href="#contact">
                             Get in touch
-                            <ArrowUpRight size={14} />
-                        </Button>
-                    </Link>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                        </Link>
+                    </Button>
                 </div>
             </ContentContainer>
-            <DropDownMenu open={open} setOpen={setOpen} />
+            <DropDownMenu open={open} setOpen={setOpen} active={active} />
         </header>
     );
 }
+
 export function DropDownMenu({
     open,
     setOpen,
+    active,
 }: {
     open: boolean;
     setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    active: string;
 }) {
-    const active = useObserveSection();
     const reduceMotion = useReducedMotion();
 
     useEffect(() => {
@@ -109,7 +120,7 @@ export function DropDownMenu({
             window.removeEventListener("keydown", handleKey);
             window.removeEventListener("resize", handleResize);
         };
-    }, [open]);
+    }, [open, setOpen]);
 
     return (
         <AnimatePresence>
@@ -126,7 +137,7 @@ export function DropDownMenu({
                     />
                     <motion.div
                         id="mobile-nav"
-                        className="absolute left-0 right-0 top-full bg-background md:hidden overflow-hidden"
+                        className="absolute left-0 right-0 top-full overflow-hidden bg-background md:hidden"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -135,7 +146,7 @@ export function DropDownMenu({
                             ease: [0.25, 0.1, 0.25, 1],
                         }}
                     >
-                        <nav className="flex flex-col py-2">
+                        <nav aria-label="Mobile" className="flex flex-col py-2">
                             {NAV_LINKS.map((link) => {
                                 const isActive =
                                     normalize(link.href) === active;
@@ -143,13 +154,14 @@ export function DropDownMenu({
                                     <Link
                                         key={link.href}
                                         href={link.href}
-                                        onClick={() => {
-                                            setOpen(false);
-                                        }}
+                                        onClick={() => setOpen(false)}
+                                        aria-current={
+                                            isActive ? "page" : undefined
+                                        }
                                         className={cn(
-                                            "text-sm transition-colors hover:text-primary px-4 py-2",
+                                            "px-4 py-2 text-sm outline-none transition-colors hover:text-primary focus-visible:bg-muted/40",
                                             isActive
-                                                ? "text-primary font-medium"
+                                                ? "font-medium text-primary"
                                                 : "text-muted-foreground",
                                         )}
                                     >

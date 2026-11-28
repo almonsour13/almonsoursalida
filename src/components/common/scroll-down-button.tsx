@@ -1,44 +1,71 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { useScroll } from "framer-motion";
+import {
+    motion,
+    useMotionValueEvent,
+    useReducedMotion,
+    useScroll,
+    useSpring,
+    useTransform,
+} from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "../ui/button";
 
+const SHOW_AFTER = 0.02; // fraction of page scrolled before the button appears
+
 export default function ScrollToTopButton() {
+    const reduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll();
+    const [visible, setVisible] = useState(false);
 
-    const [scrollProgress, setScrollProgress] = useState(0);
+    // Smooth the ring so it doesn't jitter with scroll events
+    const smooth = useSpring(scrollYProgress, {
+        stiffness: 200,
+        damping: 30,
+        restDelta: 0.001,
+    });
+    const progress = reduceMotion ? scrollYProgress : smooth;
+    const background = useTransform(
+        progress,
+        (p) =>
+            `conic-gradient(var(--primary) ${p * 360}deg, var(--border) 0deg)`,
+    );
 
-    useEffect(() => {
-        return scrollYProgress.onChange((latest) => {
-            setScrollProgress(latest * 100); // 0 - 100
-        });
-    }, [scrollYProgress]);
-
-    // Convert to degrees for conic-gradient (100% → 360deg)
-    const progressDegree = (scrollProgress / 100) * 360;
+    // Only re-render when visibility flips, not on every scroll tick
+    useMotionValueEvent(scrollYProgress, "change", (latest) => {
+        const next = latest > SHOW_AFTER;
+        setVisible((prev) => (prev === next ? prev : next));
+    });
 
     return (
-        <div
+        <motion.div
+            aria-hidden={!visible}
+            style={{ background }}
             className={cn(
-                "fixed p-px bg-card z-20 bottom-8 right-4 md:right-8 rounded-full transform transition duration-300 ease-in-out",
-                scrollProgress === 0 ? "translate-y-24" : "-translate-y-0",
+                "fixed bottom-8 right-4 z-20 rounded-full p-px transition duration-300 ease-in-out md:right-8",
+                visible
+                    ? "translate-y-0 opacity-100"
+                    : "pointer-events-none translate-y-24 opacity-0",
             )}
-            style={{
-                background: `radial-gradient(closest-side, white 0%, transparent 80% 100%), 
-                       conic-gradient(var(--primary) ${progressDegree}deg, var(--border) 0deg)`,
-            }}
         >
             <Button
+                type="button"
                 variant="outline"
                 size="icon"
-                className="rounded-full border-0"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                tabIndex={visible ? 0 : -1}
+                aria-label="Scroll to top"
+                className="rounded-full border-0 bg-background"
+                onClick={() =>
+                    window.scrollTo({
+                        top: 0,
+                        behavior: reduceMotion ? "auto" : "smooth",
+                    })
+                }
             >
-                <ArrowUp className="w-4 h-4 relative z-20 text-primary" />
+                <ArrowUp className="h-4 w-4 text-primary" aria-hidden="true" />
             </Button>
-        </div>
+        </motion.div>
     );
 }

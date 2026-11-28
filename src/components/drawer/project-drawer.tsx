@@ -5,7 +5,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Github, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import {
+    forwardRef,
+    useCallback,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from "react";
 import EdgeLine from "../decorative/edge-line";
 import ContentContainer from "../layout/content-container";
 import { Button } from "../ui/button";
@@ -17,104 +24,131 @@ export type DrawerHandle = {
     close: () => void;
 };
 
-const ProjectDrawer = forwardRef<
-    DrawerHandle,
-    {
-        onClose?: () => void;
-    }
->(({ onClose }, ref) => {
-    const [open, setOpen] = useState(false);
-    const [title, setTitle] = useState("");
-    const selectedProject = projects.find((project) => project.title === title);
+const EASE = [0.32, 0.72, 0, 1] as const;
 
-    useImperativeHandle(ref, () => ({
-        open: () => {
+const ProjectDrawer = forwardRef<DrawerHandle, { onClose?: () => void }>(
+    ({ onClose }, ref) => {
+        const [open, setOpen] = useState(false);
+        const [title, setTitle] = useState("");
+        const closeButtonRef = useRef<HTMLButtonElement>(null);
+        const triggerRef = useRef<HTMLElement | null>(null);
+
+        const selectedProject = projects.find((p) => p.title === title);
+
+        const show = useCallback(() => {
+            triggerRef.current = document.activeElement as HTMLElement | null;
             setOpen(true);
-            document.body.style.overflow = "hidden";
-        },
-        close: () => {
+        }, []);
+
+        const handleClose = useCallback(() => {
             setOpen(false);
             onClose?.();
-        },
-        openWithTitle: (title: string) => {
-            if (!title) return;
-            setTitle(title);
-            setOpen(true);
+        }, [onClose]);
+
+        useImperativeHandle(
+            ref,
+            () => ({
+                open: show,
+                openWithTitle: (next: string) => {
+                    if (!next) return;
+                    setTitle(next);
+                    show();
+                },
+                close: handleClose,
+            }),
+            [show, handleClose],
+        );
+
+        useEffect(() => {
+            if (!open) return;
+
+            const prevOverflow = document.body.style.overflow;
             document.body.style.overflow = "hidden";
-        },
-    }));
+            closeButtonRef.current?.focus();
 
-    const handleClose = () => {
-        setOpen(false);
-        setTimeout(() => {
-            setTitle("");
-            document.body.style.overflow = "";
-        }, 300);
-    };
+            const onKeyDown = (e: KeyboardEvent) => {
+                if (e.key === "Escape") handleClose();
+            };
+            document.addEventListener("keydown", onKeyDown);
 
-    return (
-        <>
+            return () => {
+                document.body.style.overflow = prevOverflow;
+                document.removeEventListener("keydown", onKeyDown);
+                triggerRef.current?.focus?.();
+            };
+        }, [open, handleClose]);
+
+        return (
             <AnimatePresence>
                 {open && selectedProject && (
                     <>
                         <motion.div
+                            aria-hidden="true"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: 0.3 }}
-                            className="fixed inset-0 z-[99]  bg-background/60 backdrop-blur-sm"
+                            transition={{ duration: 0.4 }}
+                            className="fixed inset-0 z-[99] bg-background/60 backdrop-blur-sm"
                             onClick={handleClose}
                         />
-                        <div className="fixed w-full h-screen top-0 left-0 flex items-end z-[100] pointer-events-none">
+                        <div className="pointer-events-none fixed inset-0 z-[100] flex items-end">
                             <motion.div
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="project-drawer-title"
                                 initial={{ y: "100%" }}
                                 animate={{ y: 0 }}
                                 exit={{ y: "100%" }}
-                                transition={{
-                                    duration: 0.4,
-                                    damping: 30,
-                                    stiffness: 300,
-                                }}
-                                className="w-full relative h-[90vh] bg-background overflow-y-auto pointer-events-auto"
+                                transition={{ duration: 0.8, ease: EASE }}
+                                className="pointer-events-auto relative h-[90dvh] w-full overflow-y-auto overscroll-contain bg-background"
                             >
                                 <EdgeLine side="top" />
-                                <ContentContainer className="z-50 py-4 md:py-8 pb-24">
-                                    <div className="h-full flex flex-col gap-4  ">
-                                        <div className="w-full flex justify-between items-center gap-4">
-                                            <span className="text-primary text-base font-medium">
+                                <ContentContainer className="z-50 py-4 pb-24 md:py-8">
+                                    <div className="flex h-full flex-col gap-4">
+                                        <div className="flex w-full items-center justify-between gap-4">
+                                            <span className="text-base font-medium text-primary">
                                                 Project Details
                                             </span>
                                             <Button
+                                                ref={closeButtonRef}
                                                 size="icon"
                                                 variant="outline"
+                                                aria-label="Close project details"
                                                 onClick={handleClose}
-                                                className="rounded-full "
+                                                className="rounded-full"
                                             >
-                                                <X className="w-4 h-4" />
+                                                <X
+                                                    className="h-4 w-4"
+                                                    aria-hidden="true"
+                                                />
                                             </Button>
                                         </div>
-                                        <div className="flex flex-col md:flex-row gap-4 md:gap-8">
-                                            <div className="flex-1 flex flex-col gap-4">
-                                                <Card className="p-0 overflow-hidden aspect-video">
-                                                    <Image
-                                                        src={
-                                                            selectedProject.image
-                                                        }
-                                                        alt={
-                                                            selectedProject.title
-                                                        }
-                                                        loading="lazy"
-                                                        className="w-full h-full object-cover"
-                                                        width={1000}
-                                                        height={600}
-                                                    />
-                                                </Card>
+
+                                        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
+                                            <div className="flex flex-1 flex-col gap-4">
+                                                {selectedProject.image && (
+                                                    <Card className="aspect-video overflow-hidden p-0">
+                                                        <Image
+                                                            src={
+                                                                selectedProject.image
+                                                            }
+                                                            alt={`${selectedProject.title} preview`}
+                                                            className="h-full w-full object-cover"
+                                                            width={1000}
+                                                            height={600}
+                                                        />
+                                                    </Card>
+                                                )}
                                             </div>
-                                            <div className="flex-1 flex flex-col gap-4">
+
+                                            <div className="flex flex-1 flex-col gap-4">
                                                 <div className="flex flex-col gap-4">
-                                                    <h1 className="text-4xl leading-none font-medium tracking-tight text-foreground">
+                                                    <h2
+                                                        id="project-drawer-title"
+                                                        className="text-4xl font-medium leading-none tracking-tight text-foreground"
+                                                    >
                                                         {selectedProject.title}
-                                                    </h1>
+                                                    </h2>
                                                     <p className="text-sm leading-normal text-muted-foreground">
                                                         {
                                                             selectedProject.description
@@ -123,69 +157,76 @@ const ProjectDrawer = forwardRef<
                                                 </div>
 
                                                 <div className="flex flex-col gap-2">
-                                                    <h1 className="text-xs text-muted-foreground">
+                                                    <h3 className="text-xs text-muted-foreground">
                                                         Technologies used
-                                                    </h1>
-                                                    <div className="flex flex-wrap gap-2">
+                                                    </h3>
+                                                    <ul className="flex flex-wrap gap-2">
                                                         {selectedProject.tech.map(
-                                                            (
-                                                                tech,
-                                                                techIndex,
-                                                            ) => (
-                                                                <span
-                                                                    key={
-                                                                        techIndex
-                                                                    }
-                                                                    className="px-3 py-1.5 border border-border rounded text-xs font-medium text-foreground transition-colors"
+                                                            (tech) => (
+                                                                <li
+                                                                    key={tech}
+                                                                    className="rounded border border-border px-3 py-1.5 text-xs font-medium text-foreground"
                                                                 >
                                                                     {tech}
-                                                                </span>
+                                                                </li>
                                                             ),
                                                         )}
-                                                    </div>
+                                                    </ul>
                                                 </div>
 
-                                                <div className="flex flex-col gap-2">
-                                                    <h1 className="text-xs text-muted-foreground">
-                                                        Project links
-                                                    </h1>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {selectedProject.live && (
-                                                            <Link
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                href={
-                                                                    selectedProject.live
-                                                                }
-                                                            >
-                                                                <Button variant="default">
-                                                                    <ArrowUpRight className="h-4 w-4" />
-                                                                    <span>
-                                                                        View
-                                                                        Live
-                                                                    </span>
+                                                {(selectedProject.live ||
+                                                    selectedProject.github) && (
+                                                    <div className="flex flex-col gap-2">
+                                                        <h3 className="text-xs text-muted-foreground">
+                                                            Project links
+                                                        </h3>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {selectedProject.live && (
+                                                                <Button asChild>
+                                                                    <Link
+                                                                        href={
+                                                                            selectedProject.live
+                                                                        }
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                    >
+                                                                        <ArrowUpRight
+                                                                            className="h-4 w-4"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        <span>
+                                                                            View
+                                                                            Live
+                                                                        </span>
+                                                                    </Link>
                                                                 </Button>
-                                                            </Link>
-                                                        )}
-                                                        {selectedProject.github && (
-                                                            <Link
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                href={
-                                                                    selectedProject.github
-                                                                }
-                                                            >
-                                                                <Button variant="outline">
-                                                                    <Github className="h-4 w-4" />
-                                                                    <span>
-                                                                        Source
-                                                                        Code
-                                                                    </span>
+                                                            )}
+                                                            {selectedProject.github && (
+                                                                <Button
+                                                                    asChild
+                                                                    variant="outline"
+                                                                >
+                                                                    <Link
+                                                                        href={
+                                                                            selectedProject.github
+                                                                        }
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                    >
+                                                                        <Github
+                                                                            className="h-4 w-4"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        <span>
+                                                                            Source
+                                                                            Code
+                                                                        </span>
+                                                                    </Link>
                                                                 </Button>
-                                                            </Link>
-                                                        )}
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -195,9 +236,9 @@ const ProjectDrawer = forwardRef<
                     </>
                 )}
             </AnimatePresence>
-        </>
-    );
-});
+        );
+    },
+);
 
 ProjectDrawer.displayName = "ProjectDrawer";
 
