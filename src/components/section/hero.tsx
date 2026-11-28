@@ -68,7 +68,7 @@ export default function Hero() {
                                     <span>{"Let's"} Talk</span>
                                 </Button>
                             </Link>
-                            <Link
+                           {/*   <Link
                                 target="_blank"
                                 href="https://docs.google.com/document/d/1_MNkRS92RUt3PGpjbCJz4QWbnwz1yvQZ9mf8dAhS9wI/edit?usp=sharing"
                             >
@@ -76,7 +76,7 @@ export default function Hero() {
                                     <FileUser className="w-4 h-4" />
                                     <span>Resume</span>
                                 </Button>
-                            </Link>
+                            </Link> */}
                             <div className="hidden sm:block h-6 w-px bg-border mx-1" />
                             <div className="flex items-center gap-2">
                                 {socials.map((social, index) => (
