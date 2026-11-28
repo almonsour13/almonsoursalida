@@ -310,10 +310,10 @@ function HangingIcon({
 
     return (
         <div className="absolute h-0 w-0" style={{ left: `${left}%`, top }}>
-            {/* String */}
+            {/* String: z-[25] sits above the dot textures (z-10), below icons (z-30) */}
             <svg
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 overflow-visible"
+                className="pointer-events-none absolute left-0 top-0 z-[25] overflow-visible mix-blend-difference"
                 width="1"
                 height="1"
             >
@@ -322,9 +322,8 @@ function HangingIcon({
                     y1={0}
                     x2={lineX2}
                     y2={lineY2}
-                    stroke="currentColor"
+                    stroke="#fff"
                     strokeDasharray="2 2"
-                    strokeOpacity={0.5}
                     strokeWidth={1}
                     style={{ opacity }}
                 />
@@ -333,7 +332,7 @@ function HangingIcon({
             {/* Pin */}
             <span
                 aria-hidden="true"
-                className="absolute -left-1 -top-1 h-2 w-2 rounded-full bg-primary-foreground"
+                className="absolute -left-1 -top-1 z-[26] h-2 w-2 rounded-full bg-primary-foreground"
             />
 
             {/* Swing layer: rides the arc and rotates with the string */}
@@ -396,7 +395,7 @@ export default function CTA() {
             aria-labelledby="cta-heading"
             className="relative w-full md:px-4 flex items-center justify-center"
         >
-            <Card className="max-w-7xal relative grid gap-8 overflow-hidden rounded-none border-none bg-primary p-4 py-8 text-primary-foreground md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-center md:gap-12 md:rounded md:p-8 md:py-16">
+            <Card className="max-w-7xal relative grid gap-8 overflow-hiddaen rounded-none border-none bg-primary p-4 py-8 text-primary-foreground md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-center md:gap-12 md:rounded md:p-8 md:py-16">
                 <GradientDotGrid
                     className="z-10"
                     color="--primary-foreground"
@@ -430,10 +429,10 @@ export default function CTA() {
                     </Button>
                 </div>
 
-                {/* Hanging icons */}
+                {/* Hanging icons: no z-index here, so it doesn't isolate the blend */}
                 <div
                     ref={hangRef}
-                    className="relative z-20 w-full text-primary-foreground  hidden md:block"
+                    className="relative w-full text-primary-foreground hidden md:block"
                     style={{ height: AREA_HEIGHT }}
                 >
                     {HANGERS.map((hanger, i) => (
