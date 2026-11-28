@@ -5,7 +5,7 @@ const sectionIds = [
     "services",
     "projects",
     "skills",
-    "contributions",
+    "how-i-work",
     "contact",
 ];
 
