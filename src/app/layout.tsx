@@ -2,6 +2,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 
+import PageLoader from "@/components/page-loader";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 import "./style.css";
@@ -40,6 +41,7 @@ export default function RootLayout({
                     enableSystem
                     disableTransitionOnChange
                 >
+                    <PageLoader />
                     {children}
                 </ThemeProvider>
             </body>

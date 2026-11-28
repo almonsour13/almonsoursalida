@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import TextAnimate from "../animation/text-animate";
 import ContentContainer from "../layout/content-container";
 import { Button } from "../ui/button";
@@ -15,7 +15,8 @@ import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 
 const HEADLINE_WORDS = [" work ", " build ", " create ", " start "];
-export default function Contact() {
+
+function ContactContent() {
     const searchParams = useSearchParams();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
@@ -244,5 +245,15 @@ export default function Contact() {
                 </div>
             </ContentContainer>
         </>
+    );
+}
+
+// useSearchParams() needs a Suspense boundary or `next build` fails while
+// prerendering the page. The fallback keeps the #contact anchor in the DOM.
+export default function Contact() {
+    return (
+        <Suspense fallback={<div id="contact" />}>
+            <ContactContent />
+        </Suspense>
     );
 }
