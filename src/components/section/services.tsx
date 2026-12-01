@@ -145,7 +145,7 @@ export default function Services() {
                     </div>
 
                     {/* How I can help */}
-                    <Card className="grid overflow-hidden border p-0 md:grid-cols-3">
+                    <Card className="hidden overflow-hidden border p-0 md:grid-cols-3">
                         {SOLUTIONS.map((solution, i) => {
                             const Icon = solution.icon;
 
