@@ -5,7 +5,6 @@ import ThemeToggle from "@/components/common/theme-toggle";
 import CursorCircle from "@/components/effects/cursor-circle";
 import Footer from "@/components/layout/footer";
 import Contact from "@/components/section/contact";
-import CTA from "@/components/section/cta";
 import Hero from "@/components/section/hero";
 import HowIWork from "@/components/section/how-i-work";
 import Projects from "@/components/section/projects";
@@ -21,7 +20,7 @@ export default function Home() {
                 <Projects />
                 <Skills />
                 <HowIWork />
-                <CTA />
+                {/* <CTA /> */}
                 <Contact />
             </main>
 

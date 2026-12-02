@@ -47,7 +47,7 @@ export default function Projects() {
             <ContentContainer id="projects">
                 <div className="flex flex-col">
                     <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                        <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+                        <h2 className="text-4xl md:text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                             Built With{" "}
                             <TextAnimate
                                 words={BUILT_WITH_WORDS}

@@ -2,13 +2,7 @@
 
 import { services } from "@/constant/services";
 import { cn } from "@/lib/utils";
-import {
-    ArrowUpRight,
-    LayoutTemplate,
-    Lightbulb,
-    Sparkles,
-    Wrench,
-} from "lucide-react";
+import { ArrowUpRight, LayoutTemplate, Lightbulb, Wrench } from "lucide-react";
 import Link from "next/link";
 import TextAnimate from "../animation/text-animate";
 import GradientDotGrid from "../decorative/gradient-dot-grid";
@@ -45,7 +39,7 @@ export default function Services() {
         <ContentContainer id="services" className="relative">
             <div className="flex flex-col">
                 <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                    <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+                    <h2 className="text-4xl md:text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                         What I{" "}
                         <TextAnimate
                             words={OFFER_WORDS}
@@ -65,16 +59,12 @@ export default function Services() {
                     <div className="grid gap-2 md:grid-cols-12">
                         {/* CTA */}
                         <div className="relative order-2 md:order-1 md:col-span-4">
-                            <Card className="top-4 flex flex-col justify-between gap-4 overflow-hidden border-none bg-primary p-4 md:sticky md:min-h-80 md:p-6">
+                            <Card className="top-4 flex flex-col justify-between gap-4 overflow-hidden border-none bg-primary p-4 md:sticky md:p-6">
                                 <GradientDotGrid
                                     className="z-10"
-                                    color="--primary-foreground"
+                                    color="--primary-foregrounad"
                                 />
                                 <div className="relative z-20 flex flex-col gap-4">
-                                    <Sparkles
-                                        aria-hidden="true"
-                                        className="h-6 w-6 text-primary-foreground/90"
-                                    />
                                     <h3 className="text-4xl font-light capitalize leading-tight tracking-tight text-primary-foreground">
                                         Not sure what you need?
                                     </h3>
@@ -86,7 +76,7 @@ export default function Services() {
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="w-fit bg-primary-foreground text-primary hover:bg-primary-foreground/80"
+                                        className="w-fit bg-primary-foreground rounded text-primary hover:bg-primary-foreground/80"
                                     >
                                         <Link href="#contact">
                                             Start a conversation
@@ -108,7 +98,7 @@ export default function Services() {
                                         href={`?service=${encodeURIComponent(
                                             service.title,
                                         )}#contact`}
-                                        className="group block rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="group block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <Card className="flex-row items-start md:items-center gap-4 transition-colors group-hover:bg-muted/40">
                                             <span className="hidden w-8 shrink-0 font-mono text-lg text-muted-foreground transition-colors sm:block">

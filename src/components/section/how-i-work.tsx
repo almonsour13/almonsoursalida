@@ -93,7 +93,7 @@ const StepCard = memo(function StepCard({
                     {isDone && (
                         <motion.div
                             key="done-bg"
-                            className="absolute inset-0 rounded bg-primary"
+                            className="absolute inset-0 rounded-md bg-primary"
                             initial={{ opacity: 1 }}
                             animate={{ opacity: 1 }}
                             exit={{
@@ -111,7 +111,7 @@ const StepCard = memo(function StepCard({
                     {isActive && (
                         <motion.div
                             key="active-bg"
-                            className="absolute inset-0 z-10 rounded bg-primary"
+                            className="absolute inset-0 z-10 rounded-md bg-primary"
                             layoutId="bottomNav"
                             transition={{
                                 layout: {
@@ -186,7 +186,7 @@ const StepCard = memo(function StepCard({
 function Header() {
     return (
         <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-            <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+            <h2 className="text-4xl md:text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                 A process built for{" "}
                 <TextAnimate
                     words={HEADLINE_WORDS}
@@ -316,12 +316,12 @@ export default function HowIWork() {
                                         key={step.title}
                                         step={step}
                                         index={i}
-                                        // isActive={
-                                        //     !reduceMotion && i === mobileActive
-                                        // }
-                                        // isDone={
-                                        //     reduceMotion || i < mobileActive
-                                        // }
+                                        isActive={
+                                            !reduceMotion && i === mobileActive
+                                        }
+                                        isDone={
+                                            reduceMotion || i < mobileActive
+                                        }
                                     />
                                 ))}
                             </ol>
@@ -356,8 +356,8 @@ export default function HowIWork() {
                                 key={step.title}
                                 step={step}
                                 index={i}
-                                // isActive={i === active}
-                                // isDone={i < active}
+                                isActive={i === active}
+                                isDone={i < active}
                                 className={cn(
                                     "w-md shrink-0",
                                     i === 0 && "ml-30",

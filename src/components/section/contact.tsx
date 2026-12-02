@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useId, useRef, useState } from "react";
 import TextAnimate from "../animation/text-animate";
+import HangingIcons from "../decorative/hanging-icons";
 import ContentContainer from "../layout/content-container";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -82,22 +83,27 @@ function ContactContent() {
     return (
         <ContentContainer id="contact">
             <div className="relative flex flex-col">
-                <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                    <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground md:text-6xl">
-                        {"Let's "}
-                        <TextAnimate
-                            words={HEADLINE_WORDS}
-                            type="blur"
-                            className="text-primary"
-                            interval={5000}
-                        />{" "}
-                        together
-                    </h2>
-                    <p className="text-sm text-muted-foreground md:text-base">
-                        Ready to bring your ideas to life? {"I'm"} always
-                        excited to work on new projects and collaborate with
-                        amazing people.
-                    </p>
+                <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] pb-8 md:pb-12">
+                    <div className="relative">
+                        <div className="sticky top-4 flex flex-col items-start gap-2">
+                            <h2 className="text-4xl md:text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+                                {"Let's "}
+                                <TextAnimate
+                                    words={HEADLINE_WORDS}
+                                    type="blur"
+                                    className="text-primary"
+                                    interval={5000}
+                                />{" "}
+                                together
+                            </h2>
+                            <p className="max-w-xl text-sm text-muted-foreground md:text-base">
+                                Every great project starts with a conversation.
+                                Ready to bring your ideas to life? Reach out and{" "}
+                                {"let's"} talk through what {"you're"} building.
+                            </p>
+                        </div>
+                    </div>
+                    <HangingIcons />
                 </div>
 
                 <div className="flex flex-col-reverse gap-2 md:flex-row">
@@ -169,14 +175,14 @@ function ContactContent() {
                     </div>
 
                     <div className="h-full md:flex-3">
-                        <Card className="h-full overflow-hidden">
+                        <Card className="overflow-hidden">
                             <form
                                 ref={formRef}
                                 onSubmit={handleSubmit}
                                 aria-busy={isSubmitting}
-                                className="flex h-full flex-col space-y-4"
+                                className="flex flex-col gap-4"
                             >
-                                <div className="space-y-2 border-b border-border pb-4">
+                                <div className="flex flex-col gap-2 border-b border-border pb-4">
                                     <div className="flex items-center gap-2">
                                         <MessageSquare
                                             aria-hidden="true"
@@ -223,7 +229,7 @@ function ContactContent() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="flex flex-col gap-2">
                                     <Label htmlFor={ids.subject}>Subject</Label>
                                     <Input
                                         id={ids.subject}
@@ -239,7 +245,7 @@ function ContactContent() {
                                     />
                                 </div>
 
-                                <div className="flex flex-1 flex-col space-y-2">
+                                <div className="flex flex-1 flex-col gap-2">
                                     <Label htmlFor={ids.message}>Message</Label>
                                     <Textarea
                                         id={ids.message}
@@ -253,7 +259,7 @@ function ContactContent() {
                                 <Button
                                     disabled={isSubmitting}
                                     type="submit"
-                                    className="flex w-full items-center justify-center gap-2"
+                                    className="flex w-full items-center justify-center gap-2 rounded"
                                     size="lg"
                                 >
                                     {isSubmitting && (
@@ -268,26 +274,27 @@ function ContactContent() {
                                             : "Send Message"}
                                     </span>
                                 </Button>
-
-                                <div role="status" aria-live="polite">
-                                    {status === "success" && (
-                                        <p className="text-sm text-primary">
-                                            Message sent — {"I'll"} get back to
-                                            you soon.
-                                        </p>
-                                    )}
-                                    {status === "invalid" && (
-                                        <p className="text-sm text-destructive">
-                                            Please fill out all fields.
-                                        </p>
-                                    )}
-                                    {status === "error" && (
-                                        <p className="text-sm text-destructive">
-                                            Something went wrong sending your
-                                            message. Please try again.
-                                        </p>
-                                    )}
-                                </div>
+                                {status !== "idle" && (
+                                    <div role="status" aria-live="polite">
+                                        {status === "success" && (
+                                            <p className="text-sm text-primary">
+                                                Message sent — {"I'll"} get back
+                                                to you soon.
+                                            </p>
+                                        )}
+                                        {status === "invalid" && (
+                                            <p className="text-sm text-destructive">
+                                                Please fill out all fields.
+                                            </p>
+                                        )}
+                                        {status === "error" && (
+                                            <p className="text-sm text-destructive">
+                                                Something went wrong sending
+                                                your message. Please try again.
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                             </form>
                         </Card>
                     </div>

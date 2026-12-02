@@ -57,7 +57,7 @@ export default function Skills() {
         <ContentContainer id="skills">
             <div ref={sectionRef} className="relative flex flex-col">
                 <div className="relative flex flex-col items-start gap-2 pb-8 md:pb-12">
-                    <h2 className="text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
+                    <h2 className="text-4xl md:text-5xl font-light capitalize leading-tight tracking-tight text-foreground">
                         Tech{" "}
                         <TextAnimate
                             words={STACK_WORDS}

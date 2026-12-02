@@ -8,7 +8,7 @@ export default function AvailabilityBadge({
     return (
         <div
             className={cn(
-                "flex items-center gap-2 rounded border px-4 h-10 py-2 bg-background",
+                "flex items-center gap-2 rounded-md border px-4 h-10 py-2 bg-background",
                 className,
             )}
         >

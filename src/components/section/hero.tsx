@@ -39,7 +39,7 @@ export default function Hero() {
                             <span className="text-base text-muted-foreground md:text-lg">
                                 Hey, I&apos;m
                             </span>
-                            <h1 className="text-5xl font-light leading-[1.05] tracking-tight text-primary md:text-7xl">
+                            <h1 className="text-5xl font-light leading-[1.05] tracking-tight text-primary md:text-6xl">
                                 <span className="text-primary">
                                     AL-Monsour M. Salida
                                 </span>

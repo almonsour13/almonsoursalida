@@ -36,7 +36,7 @@ export default function GithubContributions() {
                 <div className="flex flex-col gap-2">
                     <Card className="overflow-hidden">
                         {!mounted ? (
-                            <div className="h-[140px] w-full animate-pulse rounded bg-muted/40" />
+                            <div className="h-[140px] w-full animate-pulse rounded-md bg-muted/40" />
                         ) : (
                             <GitHubCalendar
                                 username={GITHUB_USERNAME}
