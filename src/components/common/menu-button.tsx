@@ -139,7 +139,7 @@ export default function MenuButton() {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Site navigation"
-                        className="fixed inset-0 z-40 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-background px-4 pb-8 pt-24 md:px-8"
+                        className="fixed inset-0 z-40 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-background/80 backdrop-blur-sm px-4 pb-8 pt-24 md:px-8"
                         variants={panel}
                         initial="hidden"
                         animate="show"
@@ -182,7 +182,7 @@ export default function MenuButton() {
                                                 }
                                                 className="group block rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
-                                                <Card className="relative flex-row items-center justify-between gap-0 overflow-hidden border bg-background transition-colors group-hover:bg-muted/40">
+                                                <Card className="relative flex-row items-center justify-between gap-0 overflow-hidden border transition-colors group-hover:bg-muted/40">
                                                     {isActive && (
                                                         <motion.div
                                                             aria-hidden="true"

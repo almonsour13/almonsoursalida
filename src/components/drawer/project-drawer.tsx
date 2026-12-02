@@ -88,7 +88,7 @@ const ProjectDrawer = forwardRef<DrawerHandle, { onClose?: () => void }>(
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.4 }}
-                            className="fixed inset-0 z-[99] bg-background/60 backdrop-blur-sm"
+                            className="fixed inset-0 z-[99] bg-background/80 backdrop-blur-sm"
                             onClick={handleClose}
                         />
                         <div className="pointer-events-none fixed inset-0 z-[100] flex items-end">

@@ -8,13 +8,12 @@ import {
     useMotionValue,
     useSpring,
 } from "framer-motion";
-import { ArrowUpRight, Expand, Github } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Expand } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import TextAnimate from "../animation/text-animate";
 import ProjectDrawer, { DrawerHandle } from "../drawer/project-drawer";
 import ContentContainer from "../layout/content-container";
-import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 
 const BUILT_WITH_WORDS = ["Passion", "Precision", "Purpose", "Persistence"];
@@ -65,7 +64,7 @@ export default function Projects() {
                         </p>
                     </div>
 
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-4">
                         <div className="relative grid gap-2 md:grid-cols-2">
                             <AnimatePresence>
                                 {isHovering && (
@@ -149,16 +148,17 @@ export default function Projects() {
                             })}
                         </div>
 
-                        <Button asChild className="w-full p-4">
+                        <div className="flex items-center justify-end">
                             <Link
                                 href="https://github.com/almonsour013"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                className="flex items-center gap-1 text-muted-foreground hover:text-primary"
                             >
-                                <span>See more on my GitHub profile</span>
-                                <Github size={16} aria-hidden="true" />
+                                <span className="text-sm">More on GitHub</span>
+                                <ArrowRight size={16} aria-hidden="true" />
                             </Link>
-                        </Button>
+                        </div>
                     </div>
                 </div>
             </ContentContainer>
