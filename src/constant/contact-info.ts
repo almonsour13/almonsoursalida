@@ -7,12 +7,12 @@ export const contact_info = [
         icon: Mail,
         href: "mailto:almonsoursalida@gmail.com",
     },
-    {
-        type: "Phone",
-        value: "+63 956 993 2496",
-        icon: Phone,
-        href: "tel:+639569932496",
-    },
+    // {
+    //     type: "Phone",
+    //     value: "+63 956 993 2496",
+    //     icon: Phone,
+    //     href: "tel:+639569932496",
+    // },
     {
         type: "Telegram",
         value: "@almns13",
@@ -25,10 +25,10 @@ export const contact_info = [
         icon: MessageCircle,
         href: "https://wa.me/al_mnsr13",
     },
-    {
-        type: "Location",
-        value: "Lupon, Davao Oriental, PH",
-        icon: MapPin,
-        href: "https://maps.google.com/?q=Lupo,Davao Oriental,Philippines",
-    },
+    // {
+    //     type: "Location",
+    //     value: "Lupon, Davao Oriental, PH",
+    //     icon: MapPin,
+    //     href: "https://maps.google.com/?q=Lupo,Davao Oriental,Philippines",
+    // },
 ];
